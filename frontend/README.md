@@ -10,19 +10,12 @@ shadcn/ui is configured with the Nova preset, Radix primitives, Lucide icons, an
 
 ## Commit 3 — Interview scheduling prototype
 
-The Interviews page lets you create and cancel mock interview sessions. Redux Toolkit shares those sessions with the dashboard. This commit keeps data in the browser's running app state; the next backend work will save bookings in MongoDB.
+The Interviews page provides a form to schedule or cancel mock interview sessions.
 
-## Start the app
+## Commit 6 — Connect the frontend to the backend
 
-```sh
-npm install
-npm run dev
-```
+The interview list and dashboard now load from the Express API. Scheduling and canceling send requests to the backend, where Mongoose saves the changes in MongoDB.
 
-Open the local address Vite prints.
+## Run the app
 
-## Check a production build
-
-```sh
-npm run build
-```
+Run the backend and frontend in separate terminals. Start the backend from `backend/` with `npm run dev`, then start the frontend from this folder with `npm run dev`.

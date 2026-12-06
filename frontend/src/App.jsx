@@ -11,7 +11,10 @@ import {
 } from 'lucide-react'
 import { BrowserRouter, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { useEffect } from 'react'
+import { getInterviews } from '@/features/interviews/interviewsApi'
+import { setInterviews, setInterviewsError } from '@/features/interviews/interviewsSlice'
 import InterviewScheduler from '@/features/interviews/InterviewScheduler'
 
 const navigation = [
@@ -94,11 +97,11 @@ function AppShell() {
 }
 
 function Dashboard() {
-  const interviews = useSelector((state) => state.interviews.items)
+  const { items: interviews, loading, error } = useSelector((state) => state.interviews)
   const now = new Date()
   const upcoming = interviews
-    .filter((item) => item.status === 'Scheduled' && new Date(`${item.date}T${item.time}`) >= now)
-    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))
+    .filter((item) => item.status === 'Scheduled' && new Date(item.scheduledAt) >= now)
+    .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
   const nextInterview = upcoming[0]
 
   return (
@@ -115,7 +118,7 @@ function Dashboard() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Your practice summary">
-        <SummaryCard icon={CalendarDays} label="Upcoming sessions" value={upcoming.length} detail="Your next practice starts here" />
+        <SummaryCard icon={CalendarDays} label="Upcoming sessions" value={loading ? '…' : upcoming.length} detail="Your next practice starts here" />
         <SummaryCard icon={CheckCircle2} label="Sessions completed" value="0" detail="Every session builds experience" />
         <SummaryCard icon={Clock3} label="Practice time" value="0 hrs" detail="Your effort adds up" />
       </section>
@@ -134,13 +137,17 @@ function Dashboard() {
               <p className="text-sm font-medium text-primary">{nextInterview.type} interview</p>
               <h3 className="mt-2 text-xl font-semibold">{nextInterview.role}</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                {new Date(`${nextInterview.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
+                {new Date(nextInterview.scheduledAt).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
                 {' · '}
-                {new Date(`1970-01-01T${nextInterview.time}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                {new Date(nextInterview.scheduledAt).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
                 {' · '}{nextInterview.duration} min
               </p>
               <Button asChild variant="ghost" className="mt-3 gap-2 px-0 text-primary hover:bg-transparent"><NavLink to="/interviews">View all sessions <ArrowRight className="size-4" /></NavLink></Button>
             </div>
+          ) : error ? (
+            <p className="mt-6 text-sm text-destructive" role="alert">{error}</p>
+          ) : loading ? (
+            <p className="mt-6 text-sm text-muted-foreground">Loading your sessions…</p>
           ) : (
             <div className="mt-6 rounded-xl border border-dashed p-6 text-center sm:p-8">
               <div className="mx-auto grid size-11 place-items-center rounded-full bg-muted text-muted-foreground"><CalendarDays className="size-5" /></div>
@@ -184,6 +191,14 @@ function ComingSoon({ title, description }) {
 }
 
 function App() {
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    getInterviews()
+      .then((interviews) => dispatch(setInterviews(interviews)))
+      .catch((error) => dispatch(setInterviewsError(error.message)))
+  }, [dispatch])
+
   return (
     <BrowserRouter>
       <Routes>
@@ -197,6 +212,6 @@ function App() {
     </BrowserRouter>
   )
 }
-
 export default App
+
 
