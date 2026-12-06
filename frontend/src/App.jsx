@@ -1,19 +1,178 @@
-function App() {
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  History,
+  LayoutDashboard,
+  Plus,
+  Sparkles,
+} from 'lucide-react'
+import { BrowserRouter, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import { Button } from '@/components/ui/button'
+
+const navigation = [
+  { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
+  { label: 'My interviews', to: '/interviews', icon: CalendarDays },
+  { label: 'Preparation', to: '/preparation', icon: BookOpen },
+  { label: 'History & feedback', to: '/history', icon: History },
+]
+
+const pageTitles = {
+  '/': 'Overview',
+  '/interviews': 'My interviews',
+  '/preparation': 'Preparation',
+  '/history': 'History & feedback',
+}
+
+function AppShell() {
+  const { pathname } = useLocation()
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-100 px-6 py-12 text-stone-950">
-      <section className="w-full max-w-xl rounded-3xl border border-stone-200 bg-white p-8 shadow-sm sm:p-12">
-        <p className="text-sm font-semibold tracking-[0.2em] text-indigo-700">2TOR</p>
-        <h1 className="mt-5 text-4xl font-semibold tracking-tight sm:text-5xl">
-          Practice with purpose.
-        </h1>
-        <p className="mt-4 text-lg leading-8 text-stone-600">
-          A place to schedule mock interviews, get useful feedback, and feel ready for what comes next.
-        </p>
-        <div className="mt-8 inline-flex rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-800">
-          Your interview-prep journey starts here
+    <div className="min-h-screen bg-muted/40 md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col border-r bg-background px-4 py-6 md:flex">
+        <NavLink to="/" className="flex items-center gap-3 px-3" aria-label="2TOR home">
+          <span className="grid size-10 place-items-center rounded-xl bg-primary text-base font-bold text-primary-foreground">2T</span>
+          <span>
+            <span className="block text-lg font-bold tracking-tight">2TOR</span>
+            <span className="block text-xs text-muted-foreground">Practice with purpose</span>
+          </span>
+        </NavLink>
+
+        <p className="mb-2 mt-10 px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Workspace</p>
+        <nav className="grid gap-1" aria-label="Main navigation">
+          {navigation.map(({ label, to, icon: Icon, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${isActive ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+            >
+              <Icon className="size-4" aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="mt-auto rounded-2xl bg-muted p-4">
+          <div className="mb-3 grid size-9 place-items-center rounded-lg bg-background text-primary"><Sparkles className="size-4" /></div>
+          <p className="text-sm font-semibold">Small steps add up</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">A little practice today can make your next interview feel easier.</p>
+        </div>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        <header className="flex h-16 items-center justify-between border-b bg-background px-5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <span className="grid size-9 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground md:hidden">2T</span>
+            <span className="text-sm font-semibold">{pageTitles[pathname] ?? '2TOR'}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="ghost" size="icon" aria-label="Notifications"><span className="text-base">•</span></Button>
+            <span className="grid size-9 place-items-center rounded-full bg-muted text-xs font-semibold" aria-label="Profile">JD</span>
+          </div>
+        </header>
+
+        <nav className="grid grid-cols-4 border-b bg-background px-2 py-2 md:hidden" aria-label="Mobile navigation">
+          {navigation.map(({ label, to, icon: Icon, end }) => (
+            <NavLink key={to} to={to} end={end} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-md py-2 text-[11px] ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+              <Icon className="size-4" aria-hidden="true" />
+              <span>{label === 'History & feedback' ? 'History' : label === 'My interviews' ? 'Interviews' : label}</span>
+            </NavLink>
+          ))}
+        </nav>
+
+        <main className="mx-auto w-full max-w-6xl p-5 sm:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function Dashboard() {
+  return (
+    <div className="space-y-7">
+      <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-sm font-medium text-primary">Your career practice space</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Ready for your next interview?</h1>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Plan a mock interview, build confidence, and turn feedback into progress.</p>
+        </div>
+        <Button asChild size="lg" className="gap-2">
+          <NavLink to="/interviews"><Plus className="size-4" /> Schedule practice <ArrowRight className="size-4" /></NavLink>
+        </Button>
+      </section>
+
+      <section className="grid gap-4 sm:grid-cols-3" aria-label="Your practice summary">
+        <SummaryCard icon={CalendarDays} label="Upcoming sessions" value="0" detail="Your next practice starts here" />
+        <SummaryCard icon={CheckCircle2} label="Sessions completed" value="0" detail="Every session builds experience" />
+        <SummaryCard icon={Clock3} label="Practice time" value="0 hrs" detail="Your effort adds up" />
+      </section>
+
+      <section className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+        <div className="rounded-2xl border bg-background p-6 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-semibold">Your next session</h2>
+              <p className="mt-1 text-sm text-muted-foreground">A quick overview of what’s coming up.</p>
+            </div>
+            <CalendarDays className="size-5 text-muted-foreground" aria-hidden="true" />
+          </div>
+          <div className="mt-6 rounded-xl border border-dashed p-6 text-center sm:p-8">
+            <div className="mx-auto grid size-11 place-items-center rounded-full bg-muted text-muted-foreground"><CalendarDays className="size-5" /></div>
+            <h3 className="mt-4 font-semibold">No sessions scheduled yet</h3>
+            <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-muted-foreground">Choose an interview type and find a time that works for your first practice session.</p>
+            <Button asChild variant="outline" className="mt-4"><NavLink to="/interviews">Explore interviews</NavLink></Button>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border bg-background p-6 sm:p-7">
+          <div className="flex items-center gap-3">
+            <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Sparkles className="size-5" /></div>
+            <div><h2 className="font-semibold">A good place to start</h2><p className="text-sm text-muted-foreground">Your first small step</p></div>
+          </div>
+          <p className="mt-5 text-sm leading-6 text-muted-foreground">Pick a role you’re interested in and practice explaining one project you’re proud of. You can build from there.</p>
+          <Button asChild variant="ghost" className="mt-3 gap-2 px-0 text-primary hover:bg-transparent"><NavLink to="/preparation">Browse preparation <ArrowRight className="size-4" /></NavLink></Button>
         </div>
       </section>
-    </main>
+    </div>
+  )
+}
+
+function SummaryCard({ icon: Icon, label, value, detail }) {
+  return (
+    <article className="rounded-2xl border bg-background p-5">
+      <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{label}</p><Icon className="size-4 text-muted-foreground" aria-hidden="true" /></div>
+      <p className="mt-4 text-3xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+    </article>
+  )
+}
+
+function ComingSoon({ title, description }) {
+  return (
+    <section className="rounded-2xl border bg-background p-8 sm:p-12">
+      <p className="text-sm font-medium text-primary">2TOR workspace</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
+      <p className="mt-3 max-w-xl leading-7 text-muted-foreground">{description}</p>
+    </section>
+  )
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppShell />}>
+          <Route index element={<Dashboard />} />
+          <Route path="interviews" element={<ComingSoon title="Find your practice session" description="Interview types, available time slots, and booking will be added in the scheduling step." />} />
+          <Route path="preparation" element={<ComingSoon title="Prepare at your pace" description="Curated questions and preparation resources will live here." />} />
+          <Route path="history" element={<ComingSoon title="Your progress, over time" description="Completed sessions, scores, and feedback will appear here." />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 
