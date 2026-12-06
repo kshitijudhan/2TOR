@@ -1,0 +1,38 @@
+import mongoose from 'mongoose'
+
+const interviewSchema = new mongoose.Schema(
+  {
+    type: {
+      type: String,
+      enum: ['Technical', 'Behavioral', 'System design', 'Resume review'],
+      required: true,
+    },
+    role: {
+      type: String,
+      required: true,
+      trim: true,
+      minlength: 2,
+      maxlength: 80,
+    },
+    scheduledAt: {
+      type: Date,
+      required: true,
+    },
+    duration: {
+      type: Number,
+      default: 45,
+      min: 15,
+      max: 180,
+    },
+    status: {
+      type: String,
+      enum: ['Scheduled', 'Cancelled', 'Completed'],
+      default: 'Scheduled',
+    },
+  },
+  { timestamps: true },
+)
+
+const Interview = mongoose.model('Interview', interviewSchema)
+
+export default Interview
