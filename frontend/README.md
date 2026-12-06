@@ -2,11 +2,15 @@
 
 ## Commit 1 — Frontend foundation
 
-React + Vite starter with Tailwind CSS v4 and a responsive 2TOR welcome screen.
+React + Vite starter with Tailwind CSS v4 and the initial 2TOR screen.
 
 ## Commit 2 — UI foundation and app shell
 
-shadcn/ui is configured with the Nova preset, Radix primitives, Lucide icons, and a `@/` source alias. React Router provides the first dashboard, interview, preparation, and history routes. The interview and preparation pages are scaffolds for later commits.
+shadcn/ui is configured with the Nova preset, Radix primitives, Lucide icons, and a `@/` source alias. React Router provides the first dashboard and navigation routes.
+
+## Commit 3 — Interview scheduling prototype
+
+The Interviews page lets you create and cancel mock interview sessions. Redux Toolkit shares those sessions with the dashboard. This commit keeps data in the browser's running app state; the next backend work will save bookings in MongoDB.
 
 ## Start the app
 
@@ -22,5 +26,3 @@ Open the local address Vite prints.
 ```sh
 npm run build
 ```
-
-The build should finish successfully and create `dist/`.

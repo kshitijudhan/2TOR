@@ -11,6 +11,8 @@ import {
 } from 'lucide-react'
 import { BrowserRouter, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { useSelector } from 'react-redux'
+import InterviewScheduler from '@/features/interviews/InterviewScheduler'
 
 const navigation = [
   { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
@@ -92,6 +94,13 @@ function AppShell() {
 }
 
 function Dashboard() {
+  const interviews = useSelector((state) => state.interviews.items)
+  const now = new Date()
+  const upcoming = interviews
+    .filter((item) => item.status === 'Scheduled' && new Date(`${item.date}T${item.time}`) >= now)
+    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`))
+  const nextInterview = upcoming[0]
+
   return (
     <div className="space-y-7">
       <section className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -106,7 +115,7 @@ function Dashboard() {
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Your practice summary">
-        <SummaryCard icon={CalendarDays} label="Upcoming sessions" value="0" detail="Your next practice starts here" />
+        <SummaryCard icon={CalendarDays} label="Upcoming sessions" value={upcoming.length} detail="Your next practice starts here" />
         <SummaryCard icon={CheckCircle2} label="Sessions completed" value="0" detail="Every session builds experience" />
         <SummaryCard icon={Clock3} label="Practice time" value="0 hrs" detail="Your effort adds up" />
       </section>
@@ -120,12 +129,26 @@ function Dashboard() {
             </div>
             <CalendarDays className="size-5 text-muted-foreground" aria-hidden="true" />
           </div>
-          <div className="mt-6 rounded-xl border border-dashed p-6 text-center sm:p-8">
-            <div className="mx-auto grid size-11 place-items-center rounded-full bg-muted text-muted-foreground"><CalendarDays className="size-5" /></div>
-            <h3 className="mt-4 font-semibold">No sessions scheduled yet</h3>
-            <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-muted-foreground">Choose an interview type and find a time that works for your first practice session.</p>
-            <Button asChild variant="outline" className="mt-4"><NavLink to="/interviews">Explore interviews</NavLink></Button>
-          </div>
+          {nextInterview ? (
+            <div className="mt-6 rounded-xl border bg-muted/30 p-5">
+              <p className="text-sm font-medium text-primary">{nextInterview.type} interview</p>
+              <h3 className="mt-2 text-xl font-semibold">{nextInterview.role}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {new Date(`${nextInterview.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}
+                {' · '}
+                {new Date(`1970-01-01T${nextInterview.time}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                {' · '}{nextInterview.duration} min
+              </p>
+              <Button asChild variant="ghost" className="mt-3 gap-2 px-0 text-primary hover:bg-transparent"><NavLink to="/interviews">View all sessions <ArrowRight className="size-4" /></NavLink></Button>
+            </div>
+          ) : (
+            <div className="mt-6 rounded-xl border border-dashed p-6 text-center sm:p-8">
+              <div className="mx-auto grid size-11 place-items-center rounded-full bg-muted text-muted-foreground"><CalendarDays className="size-5" /></div>
+              <h3 className="mt-4 font-semibold">No sessions scheduled yet</h3>
+              <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-muted-foreground">Choose an interview type and find a time that works for your first practice session.</p>
+              <Button asChild variant="outline" className="mt-4"><NavLink to="/interviews">Explore interviews</NavLink></Button>
+            </div>
+          )}
         </div>
 
         <div className="rounded-2xl border bg-background p-6 sm:p-7">
@@ -140,7 +163,6 @@ function Dashboard() {
     </div>
   )
 }
-
 function SummaryCard({ icon: Icon, label, value, detail }) {
   return (
     <article className="rounded-2xl border bg-background p-5">
@@ -167,7 +189,7 @@ function App() {
       <Routes>
         <Route element={<AppShell />}>
           <Route index element={<Dashboard />} />
-          <Route path="interviews" element={<ComingSoon title="Find your practice session" description="Interview types, available time slots, and booking will be added in the scheduling step." />} />
+          <Route path="interviews" element={<InterviewScheduler />} />
           <Route path="preparation" element={<ComingSoon title="Prepare at your pace" description="Curated questions and preparation resources will live here." />} />
           <Route path="history" element={<ComingSoon title="Your progress, over time" description="Completed sessions, scores, and feedback will appear here." />} />
         </Route>
@@ -177,3 +199,4 @@ function App() {
 }
 
 export default App
+
