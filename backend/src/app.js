@@ -2,6 +2,7 @@ import cors from 'cors'
 import express from 'express'
 import mongoose from 'mongoose'
 import interviewRoutes from './routes/interviewRoutes.js'
+import authRoutes from './routes/authRoutes.js'
 
 const app = express()
 const frontendOrigin = process.env.CLIENT_URL || 'http://localhost:5173'
@@ -20,6 +21,7 @@ app.get('/api/health', (_request, response) => {
   })
 })
 
+app.use('/api/auth', authRoutes)
 app.use('/api/interviews', interviewRoutes)
 
 app.use((_request, response) => {
@@ -31,11 +33,12 @@ app.use((_request, response) => {
 
 app.use((error, _request, response, _next) => {
   console.error(error)
-  const statusCode = error.statusCode || (error.name === 'ValidationError' ? 400 : 500)
+  const statusCode = error.code === 11000 ? 409 : error.statusCode || (error.name === 'ValidationError' ? 400 : 500)
   response.status(statusCode).json({
     status: 'error',
-    message: statusCode >= 500 ? 'An unexpected server error occurred.' : error.message,
+    message: error.code === 11000 ? 'An account with that email already exists.' : statusCode >= 500 ? 'An unexpected server error occurred.' : error.message,
   })
 })
 
 export default app
+

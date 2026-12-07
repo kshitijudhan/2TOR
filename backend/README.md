@@ -1,15 +1,12 @@
-# 2TOR backend — Commit 5
+# 2TOR backend — Commit 7
 
-Express API with a MongoDB connection and interview persistence using Mongoose.
+Express API with MongoDB, interview endpoints, and basic account registration and login.
 
-## Configure MongoDB Atlas
+## Configure the backend
 
-1. Copy `.env.example` to `.env` in this folder.
-2. In Atlas, create a database user and allow your current IP address under Network Access.
-3. From your cluster, choose **Connect → Drivers** and copy the connection string.
-4. Replace the `MONGODB_URI` example in `.env` with Atlas's URI. Replace its password placeholder with your database user's password and use `2tor` as the database name.
+Create `backend/.env` from `.env.example` if you have not already. Set your MongoDB Atlas connection string and add a private `JWT_SECRET` value. Keep `.env` out of Git.
 
-The `.env` file is ignored by Git. Keep your Atlas username and password there; do not put them in source files or commit them.
+For a random secret, run `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and paste the result into `.env` as `JWT_SECRET=...`. Do not share or commit that value.
 
 ## Run the API
 
@@ -18,12 +15,12 @@ npm install
 npm run dev
 ```
 
-The API waits for MongoDB to connect before listening on port 5000. Open `http://localhost:5000/api/health`; a connected database returns `"status": "ok"` and `"database": "connected"`.
+The server connects to MongoDB before it starts listening.
 
-## Interview endpoints
+## Account endpoints
 
-- `GET /api/interviews` — list interviews, soonest first.
-- `POST /api/interviews` — create an interview with `type`, `role`, and a future ISO `scheduledAt` value.
-- `PATCH /api/interviews/:id/cancel` — cancel an interview.
+- `POST /api/auth/register` — create an account with `name`, `email`, and `password`.
+- `POST /api/auth/login` — sign in with `email` and `password`.
+- `GET /api/auth/me` — check a sign-in token with an `Authorization: Bearer <token>` header.
 
-To stop the server, press `Ctrl+C` in its terminal.
+Passwords are saved as bcrypt hashes. Successful registration and login return a signed token that expires after seven days.
