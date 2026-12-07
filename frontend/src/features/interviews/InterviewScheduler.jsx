@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { CalendarDays, CalendarPlus2, Clock3, MapPin, X } from 'lucide-react'
+import { CalendarDays, CalendarPlus2, CheckCircle2, Clock3, MapPin, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { addInterview, updateInterview } from './interviewsSlice'
-import { cancelInterviewRequest, createInterview } from './interviewsApi'
+import { cancelInterviewRequest, completeInterviewRequest, createInterview } from './interviewsApi'
 
 const interviewTypes = ['Technical', 'Behavioral', 'System design', 'Resume review']
 
@@ -34,6 +34,7 @@ function InterviewScheduler() {
   const token = useSelector((state) => state.auth.token)
   const { items: interviews, loading, error: loadError } = useSelector((state) => state.interviews)
   const [actionError, setActionError] = useState('')
+  const [completionId, setCompletionId] = useState(null)
   const sortedInterviews = [...interviews].sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
 
   async function handleSubmit(event) {
@@ -71,9 +72,26 @@ function InterviewScheduler() {
 
   async function handleCancel(id) {
     setActionError('')
+    setCompletionId(null)
     try {
       const savedInterview = await cancelInterviewRequest(id, token)
       dispatch(updateInterview(savedInterview))
+    } catch (error) {
+      setActionError(error.message)
+    }
+  }
+
+  async function handleComplete(event, id) {
+    event.preventDefault()
+    setActionError('')
+    const formData = new FormData(event.currentTarget)
+    const score = Number(formData.get('score'))
+    const feedback = String(formData.get('feedback') || '').trim()
+
+    try {
+      const savedInterview = await completeInterviewRequest(id, { score, feedback }, token)
+      dispatch(updateInterview(savedInterview))
+      setCompletionId(null)
     } catch (error) {
       setActionError(error.message)
     }
@@ -146,11 +164,11 @@ function InterviewScheduler() {
             <ul className="mt-5 space-y-3">
               {sortedInterviews.map((interview) => (
                 <li key={interview._id} className="rounded-xl border p-4">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="font-semibold">{interview.role}</h3>
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${interview.status === 'Scheduled' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>{interview.status}</span>
+                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${interview.status === 'Scheduled' ? 'bg-primary/10 text-primary' : interview.status === 'Completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-muted text-muted-foreground'}`}>{interview.status}</span>
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">{interview.type} interview</p>
                       <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -158,12 +176,51 @@ function InterviewScheduler() {
                         <span className="inline-flex items-center gap-1.5"><Clock3 className="size-4" />{formatSessionTime(interview.scheduledAt)} · {interview.duration} min</span>
                       </p>
                     </div>
-                    {interview.status === 'Scheduled' && <Button type="button" variant="ghost" size="icon" aria-label={`Cancel ${interview.role} interview`} onClick={() => handleCancel(interview._id)}><X className="size-4" /></Button>}
+                    {interview.status === 'Scheduled' && (
+                      <div className="flex shrink-0 items-center gap-2">
+                        <Button type="button" size="sm" variant="outline" className="gap-1.5" onClick={() => { setActionError(''); setCompletionId(completionId === interview._id ? null : interview._id) }}>
+                          <CheckCircle2 className="size-4" /> Complete
+                        </Button>
+                        <Button type="button" variant="ghost" size="icon" aria-label={`Cancel ${interview.role} interview`} onClick={() => handleCancel(interview._id)}><X className="size-4" /></Button>
+                      </div>
+                    )}
                   </div>
+
+                  {interview.status === 'Completed' && (
+                    <div className="mt-4 rounded-lg bg-muted/50 p-3 text-sm">
+                      <p className="font-medium">Score: {interview.score}/5</p>
+                      {interview.feedback && <p className="mt-1 leading-6 text-muted-foreground">{interview.feedback}</p>}
+                    </div>
+                  )}
+
+                  {completionId === interview._id && interview.status === 'Scheduled' && (
+                    <form onSubmit={(event) => handleComplete(event, interview._id)} className="mt-4 space-y-3 rounded-lg border bg-muted/20 p-4">
+                      <p className="text-sm font-medium">How did it go?</p>
+                      <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
+                        <label className="block space-y-1.5 text-sm font-medium" htmlFor={`score-${interview._id}`}>
+                          Score
+                          <select id={`score-${interview._id}`} name="score" defaultValue="" required className="h-10 w-full rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                            <option value="" disabled>Choose</option>
+                            {[5, 4, 3, 2, 1].map((score) => <option key={score} value={score}>{score} / 5</option>)}
+                          </select>
+                        </label>
+                        <label className="block space-y-1.5 text-sm font-medium" htmlFor={`feedback-${interview._id}`}>
+                          Feedback note
+                          <textarea id={`feedback-${interview._id}`} name="feedback" required minLength={3} maxLength={500} rows={3} placeholder="What went well? What would you practice next?" className="w-full resize-y rounded-lg border bg-background px-3 py-2 font-normal outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+                        </label>
+                      </div>
+                      {actionError && <p className="text-sm text-destructive" role="alert">{actionError}</p>}
+                      <div className="flex justify-end gap-2">
+                        <Button type="button" variant="ghost" size="sm" onClick={() => setCompletionId(null)}>Keep scheduled</Button>
+                        <Button type="submit" size="sm">Save feedback</Button>
+                      </div>
+                    </form>
+                  )}
                 </li>
               ))}
             </ul>
           )}
+          {actionError && !completionId && <p className="mt-4 text-sm text-destructive" role="alert">{actionError}</p>}
           <p className="mt-5 flex items-center gap-2 text-xs text-muted-foreground"><MapPin className="size-3.5" /> Online mock interview</p>
         </div>
       </section>

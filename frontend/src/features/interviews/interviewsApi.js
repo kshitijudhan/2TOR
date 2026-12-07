@@ -29,3 +29,15 @@ export async function cancelInterviewRequest(id, token) {
   const result = await readApiResponse(response)
   return result.data
 }
+export async function completeInterviewRequest(id, details, token) {
+  const response = await fetch(`${API_BASE_URL}/interviews/${id}/complete`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(details),
+  })
+  const result = await readApiResponse(response)
+  return result.data
+}

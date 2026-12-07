@@ -96,6 +96,12 @@ function InterviewHistory() {
                       <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${interview.status === 'Completed' ? 'bg-emerald-50 text-emerald-700' : 'bg-muted text-muted-foreground'}`}>{interview.status}</span>
                     </div>
                     <p className="mt-1 text-sm text-muted-foreground">{interview.type} interview · {interview.duration} minutes</p>
+                    {interview.status === 'Completed' && (
+                      <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm">
+                        <p className="font-medium">Score: {interview.score}/5</p>
+                        {interview.feedback && <p className="mt-1 leading-6 text-muted-foreground">{interview.feedback}</p>}
+                      </div>
+                    )}
                   </div>
                   <p className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground">
                     <CalendarDays className="size-4" aria-hidden="true" />
@@ -138,3 +144,4 @@ function Summary({ icon: Icon, label, value }) {
 }
 
 export default InterviewHistory
+

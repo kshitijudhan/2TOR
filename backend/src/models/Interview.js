@@ -30,6 +30,16 @@ const interviewSchema = new mongoose.Schema(
       min: 15,
       max: 180,
     },
+    score: {
+      type: Number,
+      min: 1,
+      max: 5,
+    },
+    feedback: {
+      type: String,
+      trim: true,
+      maxlength: 500,
+    },
     status: {
       type: String,
       enum: ['Scheduled', 'Cancelled', 'Completed'],
@@ -42,4 +52,5 @@ const interviewSchema = new mongoose.Schema(
 const Interview = mongoose.model('Interview', interviewSchema)
 
 export default Interview
+
 

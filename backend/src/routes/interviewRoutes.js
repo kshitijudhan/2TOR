@@ -35,6 +35,33 @@ router.post('/', async (request, response) => {
   response.status(201).json({ data: interview })
 })
 
+router.patch('/:id/complete', async (request, response) => {
+  const { id } = request.params
+  const score = Number(request.body.score)
+  const feedback = typeof request.body.feedback === 'string' ? request.body.feedback.trim() : ''
+
+  if (!mongoose.isValidObjectId(id)) {
+    return response.status(400).json({ message: 'Interview ID is invalid.' })
+  }
+  if (!Number.isInteger(score) || score < 1 || score > 5) {
+    return response.status(400).json({ message: 'Score must be a whole number from 1 to 5.' })
+  }
+  if (feedback.length < 3 || feedback.length > 500) {
+    return response.status(400).json({ message: 'Feedback must be between 3 and 500 characters.' })
+  }
+
+  const interview = await Interview.findOneAndUpdate(
+    { _id: id, userId: request.user._id, status: 'Scheduled' },
+    { status: 'Completed', score, feedback },
+    { new: true, runValidators: true },
+  )
+
+  if (!interview) {
+    return response.status(404).json({ message: 'Scheduled interview was not found.' })
+  }
+
+  response.json({ data: interview })
+})
 router.patch('/:id/cancel', async (request, response) => {
   const { id } = request.params
 
@@ -56,4 +83,5 @@ router.patch('/:id/cancel', async (request, response) => {
 })
 
 export default router
+
 

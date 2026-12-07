@@ -120,6 +120,9 @@ function Dashboard() {
     .filter((item) => item.status === 'Scheduled' && new Date(item.scheduledAt) >= now)
     .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
   const nextInterview = upcoming[0]
+  const completedInterviews = interviews.filter((item) => item.status === 'Completed')
+  const practiceMinutes = completedInterviews.reduce((total, item) => total + item.duration, 0)
+  const practiceTime = practiceMinutes === 0 ? '0 min' : practiceMinutes < 60 ? `${practiceMinutes} min` : `${(practiceMinutes / 60).toFixed(1)} hrs`
 
   return (
     <div className="space-y-7">
@@ -136,8 +139,8 @@ function Dashboard() {
 
       <section className="grid gap-4 sm:grid-cols-3" aria-label="Your practice summary">
         <SummaryCard icon={CalendarDays} label="Upcoming sessions" value={loading ? '…' : upcoming.length} detail="Your next practice starts here" />
-        <SummaryCard icon={CheckCircle2} label="Sessions completed" value="0" detail="Every session builds experience" />
-        <SummaryCard icon={Clock3} label="Practice time" value="0 hrs" detail="Your effort adds up" />
+        <SummaryCard icon={CheckCircle2} label="Sessions completed" value={loading ? '…' : completedInterviews.length} detail="Every session builds experience" />
+        <SummaryCard icon={Clock3} label="Practice time" value={loading ? '…' : practiceTime} detail="Your effort adds up" />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -252,4 +255,5 @@ function App() {
 }
 
 export default App
+
 
