@@ -1,30 +1,31 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+import { API_BASE_URL, readApiResponse } from '@/lib/apiClient'
 
-async function readResponse(response) {
-  const result = await response.json()
-  if (!response.ok) {
-    throw new Error(result.message || 'The request could not be completed.')
-  }
+export async function getInterviews(token) {
+  const response = await fetch(`${API_BASE_URL}/interviews`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  const result = await readApiResponse(response)
   return result.data
 }
 
-export async function getInterviews() {
-  const response = await fetch(`${API_BASE_URL}/interviews`)
-  return readResponse(response)
-}
-
-export async function createInterview(interview) {
+export async function createInterview(interview, token) {
   const response = await fetch(`${API_BASE_URL}/interviews`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify(interview),
   })
-  return readResponse(response)
+  const result = await readApiResponse(response)
+  return result.data
 }
 
-export async function cancelInterviewRequest(id) {
+export async function cancelInterviewRequest(id, token) {
   const response = await fetch(`${API_BASE_URL}/interviews/${id}/cancel`, {
     method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}` },
   })
-  return readResponse(response)
+  const result = await readApiResponse(response)
+  return result.data
 }

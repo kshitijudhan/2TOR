@@ -3,6 +3,7 @@ import express from 'express'
 import mongoose from 'mongoose'
 import interviewRoutes from './routes/interviewRoutes.js'
 import authRoutes from './routes/authRoutes.js'
+import { requireAuth } from './middleware/requireAuth.js'
 
 const app = express()
 const frontendOrigin = process.env.CLIENT_URL || 'http://localhost:5173'
@@ -22,7 +23,7 @@ app.get('/api/health', (_request, response) => {
 })
 
 app.use('/api/auth', authRoutes)
-app.use('/api/interviews', interviewRoutes)
+app.use('/api/interviews', requireAuth, interviewRoutes)
 
 app.use((_request, response) => {
   response.status(404).json({
@@ -41,4 +42,5 @@ app.use((error, _request, response, _next) => {
 })
 
 export default app
+
 

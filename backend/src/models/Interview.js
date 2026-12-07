@@ -2,6 +2,12 @@ import mongoose from 'mongoose'
 
 const interviewSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     type: {
       type: String,
       enum: ['Technical', 'Behavioral', 'System design', 'Resume review'],
@@ -36,3 +42,4 @@ const interviewSchema = new mongoose.Schema(
 const Interview = mongoose.model('Interview', interviewSchema)
 
 export default Interview
+

@@ -6,16 +6,20 @@ import {
   Clock3,
   History,
   LayoutDashboard,
+  LogOut,
   Plus,
   Sparkles,
 } from 'lucide-react'
 import { BrowserRouter, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { useDispatch, useSelector } from 'react-redux'
 import { useEffect } from 'react'
-import { getInterviews } from '@/features/interviews/interviewsApi'
-import { setInterviews, setInterviewsError } from '@/features/interviews/interviewsSlice'
+import { useDispatch, useSelector } from 'react-redux'
+import { Button } from '@/components/ui/button'
+import AuthScreen from '@/features/auth/AuthScreen'
+import { getCurrentUser } from '@/features/auth/authApi'
+import { clearAuth, removeSavedToken, setUser } from '@/features/auth/authSlice'
 import InterviewScheduler from '@/features/interviews/InterviewScheduler'
+import { getInterviews } from '@/features/interviews/interviewsApi'
+import { clearInterviews, setInterviews, setInterviewsError } from '@/features/interviews/interviewsSlice'
 
 const navigation = [
   { label: 'Overview', to: '/', icon: LayoutDashboard, end: true },
@@ -33,6 +37,15 @@ const pageTitles = {
 
 function AppShell() {
   const { pathname } = useLocation()
+  const dispatch = useDispatch()
+  const user = useSelector((state) => state.auth.user)
+  const initials = user?.name?.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase() || '2T'
+
+  function handleLogout() {
+    removeSavedToken()
+    dispatch(clearAuth())
+    dispatch(clearInterviews())
+  }
 
   return (
     <div className="min-h-screen bg-muted/40 md:flex">
@@ -73,9 +86,12 @@ function AppShell() {
             <span className="grid size-9 place-items-center rounded-xl bg-primary text-sm font-bold text-primary-foreground md:hidden">2T</span>
             <span className="text-sm font-semibold">{pageTitles[pathname] ?? '2TOR'}</span>
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" aria-label="Notifications"><span className="text-base">•</span></Button>
-            <span className="grid size-9 place-items-center rounded-full bg-muted text-xs font-semibold" aria-label="Profile">JD</span>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden text-sm text-muted-foreground sm:inline">{user?.name}</span>
+            <span className="grid size-9 place-items-center rounded-full bg-muted text-xs font-semibold" aria-label={`Signed in as ${user?.name}`}>{initials}</span>
+            <Button type="button" variant="ghost" size="sm" className="gap-2" onClick={handleLogout}>
+              <LogOut className="size-4" aria-hidden="true" /><span className="hidden sm:inline">Sign out</span>
+            </Button>
           </div>
         </header>
 
@@ -170,6 +186,7 @@ function Dashboard() {
     </div>
   )
 }
+
 function SummaryCard({ icon: Icon, label, value, detail }) {
   return (
     <article className="rounded-2xl border bg-background p-5">
@@ -192,12 +209,32 @@ function ComingSoon({ title, description }) {
 
 function App() {
   const dispatch = useDispatch()
+  const { token, user, checking } = useSelector((state) => state.auth)
 
   useEffect(() => {
-    getInterviews()
+    if (!token || user) return
+
+    getCurrentUser(token)
+      .then((savedUser) => dispatch(setUser(savedUser)))
+      .catch(() => {
+        removeSavedToken()
+        dispatch(clearAuth())
+      })
+  }, [dispatch, token, user])
+
+  useEffect(() => {
+    if (!token || !user) return
+
+    getInterviews(token)
       .then((interviews) => dispatch(setInterviews(interviews)))
       .catch((error) => dispatch(setInterviewsError(error.message)))
-  }, [dispatch])
+  }, [dispatch, token, user])
+
+  if (checking) {
+    return <main className="grid min-h-screen place-items-center text-sm text-muted-foreground">Checking your sign-in…</main>
+  }
+
+  if (!user) return <AuthScreen />
 
   return (
     <BrowserRouter>
@@ -212,6 +249,5 @@ function App() {
     </BrowserRouter>
   )
 }
+
 export default App
-
-

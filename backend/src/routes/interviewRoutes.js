@@ -4,8 +4,8 @@ import Interview from '../models/Interview.js'
 
 const router = Router()
 
-router.get('/', async (_request, response) => {
-  const interviews = await Interview.find().sort({ scheduledAt: 1 })
+router.get('/', async (request, response) => {
+  const interviews = await Interview.find({ userId: request.user._id }).sort({ scheduledAt: 1 })
   response.json({ data: interviews })
 })
 
@@ -26,6 +26,7 @@ router.post('/', async (request, response) => {
   }
 
   const interview = await Interview.create({
+    userId: request.user._id,
     type,
     role: role.trim(),
     scheduledAt: parsedDate,
@@ -41,8 +42,8 @@ router.patch('/:id/cancel', async (request, response) => {
     return response.status(400).json({ message: 'Interview ID is invalid.' })
   }
 
-  const interview = await Interview.findByIdAndUpdate(
-    id,
+  const interview = await Interview.findOneAndUpdate(
+    { _id: id, userId: request.user._id },
     { status: 'Cancelled' },
     { new: true, runValidators: true },
   )
@@ -55,3 +56,4 @@ router.patch('/:id/cancel', async (request, response) => {
 })
 
 export default router
+

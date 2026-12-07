@@ -1,21 +1,17 @@
 # 2TOR frontend
 
-## Commit 1 — Frontend foundation
+## What is here
 
-React + Vite starter with Tailwind CSS v4 and the initial 2TOR screen.
-
-## Commit 2 — UI foundation and app shell
-
-shadcn/ui is configured with the Nova preset, Radix primitives, Lucide icons, and a `@/` source alias. React Router provides the first dashboard and navigation routes.
-
-## Commit 3 — Interview scheduling prototype
-
-The Interviews page provides a form to schedule or cancel mock interview sessions.
-
-## Commit 6 — Connect the frontend to the backend
-
-The interview list and dashboard now load from the Express API. Scheduling and canceling send requests to the backend, where Mongoose saves the changes in MongoDB.
+- React + Vite with Tailwind CSS, shadcn/ui, and Lucide icons.
+- Sign-in and account creation screens connected to the backend.
+- Interview scheduling uses the signed-in account and saves sessions through the API.
 
 ## Run the app
 
-Run the backend and frontend in separate terminals. Start the backend from `backend/` with `npm run dev`, then start the frontend from this folder with `npm run dev`.
+Start the backend first in `backend/` with `npm run dev`. In a second terminal, run this from `frontend/`:
+
+```sh
+npm run dev
+```
+
+Open the local address Vite prints, then create an account or sign in.

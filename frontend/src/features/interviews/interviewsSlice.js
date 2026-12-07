@@ -29,8 +29,13 @@ const interviewsSlice = createSlice({
       if (index !== -1) state.items[index] = savedInterview
       state.error = null
     },
+    clearInterviews(state) {
+      state.items = []
+      state.loading = true
+      state.error = null
+    },
   },
 })
 
-export const { setInterviews, setInterviewsError, addInterview, updateInterview } = interviewsSlice.actions
+export const { setInterviews, setInterviewsError, addInterview, updateInterview, clearInterviews } = interviewsSlice.actions
 export default interviewsSlice.reducer

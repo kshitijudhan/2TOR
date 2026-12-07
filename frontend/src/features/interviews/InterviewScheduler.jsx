@@ -31,6 +31,7 @@ function formatSessionTime(scheduledAt) {
 
 function InterviewScheduler() {
   const dispatch = useDispatch()
+  const token = useSelector((state) => state.auth.token)
   const { items: interviews, loading, error: loadError } = useSelector((state) => state.interviews)
   const [actionError, setActionError] = useState('')
   const sortedInterviews = [...interviews].sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
@@ -60,7 +61,7 @@ function InterviewScheduler() {
         type: formData.get('type'),
         role,
         scheduledAt: scheduledAt.toISOString(),
-      })
+      }, token)
       dispatch(addInterview(savedInterview))
       form.reset()
     } catch (error) {
@@ -71,7 +72,7 @@ function InterviewScheduler() {
   async function handleCancel(id) {
     setActionError('')
     try {
-      const savedInterview = await cancelInterviewRequest(id)
+      const savedInterview = await cancelInterviewRequest(id, token)
       dispatch(updateInterview(savedInterview))
     } catch (error) {
       setActionError(error.message)
@@ -171,3 +172,4 @@ function InterviewScheduler() {
 }
 
 export default InterviewScheduler
+

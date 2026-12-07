@@ -1,12 +1,10 @@
-# 2TOR backend — Commit 7
+# 2TOR backend
 
-Express API with MongoDB, interview endpoints, and basic account registration and login.
+Express API with MongoDB, account registration/login, and account-owned interviews.
 
 ## Configure the backend
 
-Create `backend/.env` from `.env.example` if you have not already. Set your MongoDB Atlas connection string and add a private `JWT_SECRET` value. Keep `.env` out of Git.
-
-For a random secret, run `node -p "require('node:crypto').randomBytes(32).toString('hex')"` and paste the result into `.env` as `JWT_SECRET=...`. Do not share or commit that value.
+Set `MONGODB_URI`, `PORT`, `CLIENT_URL`, and `JWT_SECRET` in the ignored `backend/.env` file. Keep Atlas credentials and the signing secret private.
 
 ## Run the API
 
@@ -17,10 +15,11 @@ npm run dev
 
 The server connects to MongoDB before it starts listening.
 
-## Account endpoints
+## Main API routes
 
-- `POST /api/auth/register` — create an account with `name`, `email`, and `password`.
-- `POST /api/auth/login` — sign in with `email` and `password`.
-- `GET /api/auth/me` — check a sign-in token with an `Authorization: Bearer <token>` header.
-
-Passwords are saved as bcrypt hashes. Successful registration and login return a signed token that expires after seven days.
+- `POST /api/auth/register` — create an account.
+- `POST /api/auth/login` — sign in and receive a token.
+- `GET /api/auth/me` — return the signed-in account.
+- `GET /api/interviews` — list the signed-in account's sessions.
+- `POST /api/interviews` — schedule a session for the signed-in account.
+- `PATCH /api/interviews/:id/cancel` — cancel one of that account's sessions.
