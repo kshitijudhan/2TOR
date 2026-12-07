@@ -5,6 +5,7 @@
 - React + Vite with Tailwind CSS, shadcn/ui, and Lucide icons.
 - Sign-in and account creation screens connected to the backend.
 - Interview scheduling uses the signed-in account and saves sessions through the API.
+- History lists cancelled or completed sessions with status filters and simple pagination.
 
 ## Run the app
 

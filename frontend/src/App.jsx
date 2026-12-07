@@ -18,6 +18,7 @@ import AuthScreen from '@/features/auth/AuthScreen'
 import { getCurrentUser } from '@/features/auth/authApi'
 import { clearAuth, removeSavedToken, setUser } from '@/features/auth/authSlice'
 import InterviewScheduler from '@/features/interviews/InterviewScheduler'
+import InterviewHistory from '@/features/interviews/InterviewHistory'
 import { getInterviews } from '@/features/interviews/interviewsApi'
 import { clearInterviews, setInterviews, setInterviewsError } from '@/features/interviews/interviewsSlice'
 
@@ -243,7 +244,7 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="interviews" element={<InterviewScheduler />} />
           <Route path="preparation" element={<ComingSoon title="Prepare at your pace" description="Curated questions and preparation resources will live here." />} />
-          <Route path="history" element={<ComingSoon title="Your progress, over time" description="Completed sessions, scores, and feedback will appear here." />} />
+          <Route path="history" element={<InterviewHistory />} />
         </Route>
       </Routes>
     </BrowserRouter>
@@ -251,3 +252,4 @@ function App() {
 }
 
 export default App
+
