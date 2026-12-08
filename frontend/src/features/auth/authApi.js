@@ -25,3 +25,16 @@ export async function getCurrentUser(token) {
   const result = await readApiResponse(response)
   return result.user
 }
+
+export async function updateCurrentUser(name, token) {
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ name }),
+  })
+  const result = await readApiResponse(response)
+  return result.user
+}

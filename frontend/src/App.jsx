@@ -9,6 +9,7 @@ import {
   LogOut,
   Plus,
   Sparkles,
+  UserRound,
 } from 'lucide-react'
 import { BrowserRouter, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
 import { useEffect } from 'react'
@@ -20,6 +21,7 @@ import { clearAuth, removeSavedToken, setUser } from '@/features/auth/authSlice'
 import InterviewScheduler from '@/features/interviews/InterviewScheduler'
 import InterviewHistory from '@/features/interviews/InterviewHistory'
 import PreparationPage from '@/features/preparation/PreparationPage'
+import ProfilePage from '@/features/auth/ProfilePage'
 import { getInterviews } from '@/features/interviews/interviewsApi'
 import { clearInterviews, setInterviews, setInterviewsError } from '@/features/interviews/interviewsSlice'
 
@@ -28,6 +30,7 @@ const navigation = [
   { label: 'My interviews', to: '/interviews', icon: CalendarDays },
   { label: 'Preparation', to: '/preparation', icon: BookOpen },
   { label: 'History & feedback', to: '/history', icon: History },
+  { label: 'Profile', to: '/profile', icon: UserRound },
 ]
 
 const pageTitles = {
@@ -35,6 +38,7 @@ const pageTitles = {
   '/interviews': 'My interviews',
   '/preparation': 'Preparation',
   '/history': 'History & feedback',
+  '/profile': 'Profile',
 }
 
 function AppShell() {
@@ -97,7 +101,7 @@ function AppShell() {
           </div>
         </header>
 
-        <nav className="grid grid-cols-4 border-b bg-background px-2 py-2 md:hidden" aria-label="Mobile navigation">
+        <nav className="grid grid-cols-5 border-b bg-background px-2 py-2 md:hidden" aria-label="Mobile navigation">
           {navigation.map(({ label, to, icon: Icon, end }) => (
             <NavLink key={to} to={to} end={end} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-md py-2 text-[11px] ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               <Icon className="size-4" aria-hidden="true" />
@@ -239,6 +243,7 @@ function App() {
           <Route path="interviews" element={<InterviewScheduler />} />
           <Route path="preparation" element={<PreparationPage />} />
           <Route path="history" element={<InterviewHistory />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
       </Routes>
     </BrowserRouter>

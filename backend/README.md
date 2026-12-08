@@ -20,6 +20,7 @@ The server connects to MongoDB before it starts listening.
 - `POST /api/auth/register` — create an account.
 - `POST /api/auth/login` — sign in and receive a token.
 - `GET /api/auth/me` — return the signed-in account.
+- `PATCH /api/auth/me` — update the signed-in account's display name.
 - `GET /api/interviews` — list the signed-in account's sessions.
 - `POST /api/interviews` — schedule a session for the signed-in account.
 - `PATCH /api/interviews/:id/cancel` — cancel one of that account's sessions.

@@ -69,4 +69,16 @@ router.get('/me', requireAuth, (request, response) => {
   response.json({ user: publicUser(request.user) })
 })
 
+router.patch('/me', requireAuth, async (request, response) => {
+  const cleanName = typeof request.body.name === 'string' ? request.body.name.trim() : ''
+
+  if (cleanName.length < 2 || cleanName.length > 60) {
+    return response.status(400).json({ message: 'Name must be between 2 and 60 characters.' })
+  }
+
+  request.user.name = cleanName
+  await request.user.save()
+  response.json({ user: publicUser(request.user) })
+})
+
 export default router
