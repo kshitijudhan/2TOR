@@ -11,11 +11,15 @@ router.get('/', async (request, response) => {
 
 router.post('/', async (request, response) => {
   const { type, role, scheduledAt } = request.body
+  const duration = request.body.duration === undefined ? 45 : Number(request.body.duration)
 
   if (typeof type !== 'string' || typeof role !== 'string' || !scheduledAt) {
     return response.status(400).json({
       message: 'type, role, and scheduledAt are required.',
     })
+  }
+  if (![30, 45, 60].includes(duration)) {
+    return response.status(400).json({ message: 'Session length must be 30, 45, or 60 minutes.' })
   }
 
   const parsedDate = new Date(scheduledAt)
@@ -30,6 +34,7 @@ router.post('/', async (request, response) => {
     type,
     role: role.trim(),
     scheduledAt: parsedDate,
+    duration,
   })
 
   response.status(201).json({ data: interview })

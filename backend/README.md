@@ -22,6 +22,6 @@ The server connects to MongoDB before it starts listening.
 - `GET /api/auth/me` — return the signed-in account.
 - `PATCH /api/auth/me` — update the signed-in account's display name.
 - `GET /api/interviews` — list the signed-in account's sessions.
-- `POST /api/interviews` — schedule a session for the signed-in account.
+- `POST /api/interviews` — schedule a 30, 45, or 60 minute session for the signed-in account.
 - `PATCH /api/interviews/:id/cancel` — cancel one of that account's sessions.
 - `PATCH /api/interviews/:id/complete` — complete a session and save its score and feedback.

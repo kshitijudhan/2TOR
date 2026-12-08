@@ -45,6 +45,7 @@ function InterviewScheduler() {
     const role = String(formData.get('role') || '').trim()
     const date = String(formData.get('date') || '')
     const time = String(formData.get('time') || '')
+    const duration = Number(formData.get('duration'))
 
     if (!role) {
       setActionError('Add a role or focus area for this practice session.')
@@ -62,6 +63,7 @@ function InterviewScheduler() {
         type: formData.get('type'),
         role,
         scheduledAt: scheduledAt.toISOString(),
+        duration,
       }, token)
       dispatch(addInterview(savedInterview))
       form.reset()
@@ -136,8 +138,17 @@ function InterviewScheduler() {
               </label>
             </div>
 
+            <label className="block space-y-1.5 text-sm font-medium" htmlFor="interview-duration">
+              Session length
+              <select id="interview-duration" name="duration" defaultValue="45" className="h-10 w-full rounded-lg border bg-background px-3 font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring" required>
+                <option value="30">30 minutes</option>
+                <option value="45">45 minutes</option>
+                <option value="60">60 minutes</option>
+              </select>
+            </label>
+
             <div className="flex items-start gap-2 rounded-lg bg-muted/60 px-3 py-2.5 text-xs leading-5 text-muted-foreground">
-              <Clock3 className="mt-0.5 size-4 shrink-0" /> Practice sessions are 45 minutes. Times use your device’s local time.
+              <Clock3 className="mt-0.5 size-4 shrink-0" /> Times use your device’s local time.
             </div>
             {actionError && <p className="text-sm text-destructive" role="alert">{actionError}</p>}
             <Button type="submit" className="w-full gap-2"><CalendarPlus2 className="size-4" /> Schedule interview</Button>
