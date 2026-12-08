@@ -3,6 +3,7 @@ import mongoose from 'mongoose'
 import Interview from '../models/Interview.js'
 
 const router = Router()
+const interviewTypes = ['Technical', 'Behavioral', 'System design', 'Resume review']
 
 router.get('/', async (request, response) => {
   const interviews = await Interview.find({ userId: request.user._id }).sort({ scheduledAt: 1 })
@@ -18,6 +19,13 @@ router.post('/', async (request, response) => {
       message: 'type, role, and scheduledAt are required.',
     })
   }
+  const cleanRole = role.trim()
+  if (!interviewTypes.includes(type)) {
+    return response.status(400).json({ message: 'Choose a supported interview type.' })
+  }
+  if (cleanRole.length < 2 || cleanRole.length > 80) {
+    return response.status(400).json({ message: 'Role or focus area must be between 2 and 80 characters.' })
+  }
   if (![30, 45, 60].includes(duration)) {
     return response.status(400).json({ message: 'Session length must be 30, 45, or 60 minutes.' })
   }
@@ -32,7 +40,7 @@ router.post('/', async (request, response) => {
   const interview = await Interview.create({
     userId: request.user._id,
     type,
-    role: role.trim(),
+    role: cleanRole,
     scheduledAt: parsedDate,
     duration,
   })
@@ -75,13 +83,13 @@ router.patch('/:id/cancel', async (request, response) => {
   }
 
   const interview = await Interview.findOneAndUpdate(
-    { _id: id, userId: request.user._id },
+    { _id: id, userId: request.user._id, status: 'Scheduled' },
     { status: 'Cancelled' },
     { new: true, runValidators: true },
   )
 
   if (!interview) {
-    return response.status(404).json({ message: 'Interview was not found.' })
+    return response.status(404).json({ message: 'Scheduled interview was not found.' })
   }
 
   response.json({ data: interview })
