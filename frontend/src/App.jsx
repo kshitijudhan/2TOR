@@ -103,9 +103,9 @@ function AppShell() {
 
         <nav className="grid grid-cols-5 border-b bg-background px-2 py-2 md:hidden" aria-label="Mobile navigation">
           {navigation.map(({ label, to, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end} className={({ isActive }) => `flex flex-col items-center gap-1 rounded-md py-2 text-[11px] ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+            <NavLink key={to} to={to} end={end} aria-label={label} className={({ isActive }) => `flex min-w-0 flex-col items-center gap-1 rounded-md px-1 py-2 ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
               <Icon className="size-4" aria-hidden="true" />
-              <span>{label === 'History & feedback' ? 'History' : label === 'My interviews' ? 'Interviews' : label}</span>
+              <span className="w-full truncate text-center text-[10px] leading-tight">{label === 'Overview' ? 'Home' : label === 'My interviews' ? 'Sessions' : label === 'Preparation' ? 'Prep' : label === 'History & feedback' ? 'History' : label}</span>
             </NavLink>
           ))}
         </nav>

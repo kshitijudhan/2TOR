@@ -51,8 +51,9 @@ function ProfilePage() {
 
           <div className="space-y-1.5 text-sm font-medium">
             <span>Email</span>
-            <div className="flex h-10 items-center gap-2 rounded-lg border bg-muted/40 px-3 font-normal text-muted-foreground">
-              <Mail className="size-4" aria-hidden="true" />{user?.email}
+            <div className="flex h-10 min-w-0 items-center gap-2 rounded-lg border bg-muted/40 px-3 font-normal text-muted-foreground">
+              <Mail className="size-4 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate" title={user?.email}>{user?.email}</span>
             </div>
             <p className="text-xs font-normal text-muted-foreground">Email address is read-only for now.</p>
           </div>
