@@ -19,6 +19,7 @@ import { getCurrentUser } from '@/features/auth/authApi'
 import { clearAuth, removeSavedToken, setUser } from '@/features/auth/authSlice'
 import InterviewScheduler from '@/features/interviews/InterviewScheduler'
 import InterviewHistory from '@/features/interviews/InterviewHistory'
+import PreparationPage from '@/features/preparation/PreparationPage'
 import { getInterviews } from '@/features/interviews/interviewsApi'
 import { clearInterviews, setInterviews, setInterviewsError } from '@/features/interviews/interviewsSlice'
 
@@ -201,16 +202,6 @@ function SummaryCard({ icon: Icon, label, value, detail }) {
   )
 }
 
-function ComingSoon({ title, description }) {
-  return (
-    <section className="rounded-2xl border bg-background p-8 sm:p-12">
-      <p className="text-sm font-medium text-primary">2TOR workspace</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-3 max-w-xl leading-7 text-muted-foreground">{description}</p>
-    </section>
-  )
-}
-
 function App() {
   const dispatch = useDispatch()
   const { token, user, checking } = useSelector((state) => state.auth)
@@ -246,7 +237,7 @@ function App() {
         <Route element={<AppShell />}>
           <Route index element={<Dashboard />} />
           <Route path="interviews" element={<InterviewScheduler />} />
-          <Route path="preparation" element={<ComingSoon title="Prepare at your pace" description="Curated questions and preparation resources will live here." />} />
+          <Route path="preparation" element={<PreparationPage />} />
           <Route path="history" element={<InterviewHistory />} />
         </Route>
       </Routes>
