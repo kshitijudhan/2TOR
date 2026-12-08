@@ -15,6 +15,12 @@ npm run dev
 
 The server connects to MongoDB before it starts listening.
 
+## Run backend checks
+
+```sh
+npm test
+```
+
 ## Main API routes
 
 - `POST /api/auth/register` — create an account.
