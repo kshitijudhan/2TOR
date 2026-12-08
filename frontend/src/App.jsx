@@ -126,6 +126,9 @@ function Dashboard() {
     .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))
   const nextInterview = upcoming[0]
   const completedInterviews = interviews.filter((item) => item.status === 'Completed')
+  const recentCompletions = [...completedInterviews]
+    .sort((a, b) => new Date(b.updatedAt || b.scheduledAt) - new Date(a.updatedAt || a.scheduledAt))
+    .slice(0, 3)
   const practiceMinutes = completedInterviews.reduce((total, item) => total + item.duration, 0)
   const practiceTime = practiceMinutes === 0 ? '0 min' : practiceMinutes < 60 ? `${practiceMinutes} min` : `${(practiceMinutes / 60).toFixed(1)} hrs`
 
@@ -184,12 +187,35 @@ function Dashboard() {
         </div>
 
         <div className="rounded-2xl border bg-background p-6 sm:p-7">
-          <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Sparkles className="size-5" /></div>
-            <div><h2 className="font-semibold">A good place to start</h2><p className="text-sm text-muted-foreground">Your first small step</p></div>
-          </div>
-          <p className="mt-5 text-sm leading-6 text-muted-foreground">Pick a role you’re interested in and practice explaining one project you’re proud of. You can build from there.</p>
-          <Button asChild variant="ghost" className="mt-3 gap-2 px-0 text-primary hover:bg-transparent"><NavLink to="/preparation">Browse preparation <ArrowRight className="size-4" /></NavLink></Button>
+          {recentCompletions.length > 0 ? (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <div><h2 className="font-semibold">Recent practice</h2><p className="text-sm text-muted-foreground">Your latest completed sessions</p></div>
+                <History className="size-5 text-muted-foreground" aria-hidden="true" />
+              </div>
+              <ul className="mt-4 space-y-3">
+                {recentCompletions.map((interview) => (
+                  <li key={interview._id} className="flex items-center justify-between gap-3 rounded-xl bg-muted/50 p-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{interview.role}</p>
+                      <p className="mt-1 text-xs text-muted-foreground">{interview.type} · {new Date(interview.scheduledAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</p>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-background px-2.5 py-1 text-xs font-medium">{interview.score}/5</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild variant="ghost" className="mt-3 gap-2 px-0 text-primary hover:bg-transparent"><NavLink to="/history">View history <ArrowRight className="size-4" /></NavLink></Button>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center gap-3">
+                <div className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary"><Sparkles className="size-5" /></div>
+                <div><h2 className="font-semibold">A good place to start</h2><p className="text-sm text-muted-foreground">Your first small step</p></div>
+              </div>
+              <p className="mt-5 text-sm leading-6 text-muted-foreground">Pick a role you’re interested in and practice explaining one project you’re proud of. You can build from there.</p>
+              <Button asChild variant="ghost" className="mt-3 gap-2 px-0 text-primary hover:bg-transparent"><NavLink to="/preparation">Browse preparation <ArrowRight className="size-4" /></NavLink></Button>
+            </>
+          )}
         </div>
       </section>
     </div>
