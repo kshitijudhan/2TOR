@@ -11,7 +11,7 @@ async function startServer() {
     }
     await connectToDatabase()
     app.listen(port, () => {
-      console.log(`2TOR API listening at http://localhost:${port}`)
+      console.log(`2TOR API listening on port ${port}`)
     })
   } catch (error) {
     console.error(`Unable to start 2TOR API: ${error.message}`)
