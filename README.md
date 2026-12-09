@@ -65,7 +65,7 @@ npm run build
 
 ## Deployment setup
 
-The repository includes a Render Blueprint for the API and a Vercel rewrite for the frontend. These files configure the services; you still need to connect the repository and enter the production addresses in each provider.
+The repository includes a Render Blueprint for the API and a Vercel rewrite for the frontend. The API Blueprint requests Render's Free compute plan. Free services can spin down when idle and may take about a minute to wake up. These files configure the services; you still need to connect the repository and enter the production addresses in each provider.
 
 1. Deploy the frontend from the `frontend/` folder in Vercel. The rewrite sends app routes such as `/history` back to the React app.
 2. Create the API service from `render.yaml` in Render. Enter `MONGODB_URI` and the frontend's deployed URL for `CLIENT_URL`. Render generates `JWT_SECRET` for the service.
