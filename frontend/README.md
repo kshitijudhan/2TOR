@@ -9,6 +9,8 @@
 - Session lengths of 30, 45, or 60 minutes.
 - Session completion with a 1–5 score and feedback note.
 - History filters and simple pagination.
+- Interview preparation questions with topic filters and answer tips.
+- Dashboard summaries and recent completed sessions.
 
 ## Run the app
 
@@ -19,3 +21,5 @@ npm run dev
 ```
 
 Open the local address Vite prints, then create an account or sign in.
+
+The app uses `http://localhost:5000/api` by default. Set `VITE_API_URL` if the backend uses another address.
