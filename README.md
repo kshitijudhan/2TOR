@@ -68,7 +68,7 @@ npm run build
 The repository includes a Render Blueprint for the API and a Vercel rewrite for the frontend. The API Blueprint requests Render's Free compute plan. Free services can spin down when idle and may take about a minute to wake up. These files configure the services; you still need to connect the repository and enter the production addresses in each provider.
 
 1. Deploy the frontend from the `frontend/` folder in Vercel. The rewrite sends app routes such as `/history` back to the React app.
-2. Create the API service from `render.yaml` in Render. Enter `MONGODB_URI` and the frontend's deployed URL for `CLIENT_URL`. Render generates `JWT_SECRET` for the service.
+2. Create the API service from `render.yaml` in Render. Enter `MONGODB_URI`, `MONGO_DBNAME`, and the frontend's deployed URL for `CLIENT_URL`. Render generates `JWT_SECRET` for the service.
 3. Copy the API's public URL and set `VITE_API_URL` in Vercel to that URL ending in `/api`, then redeploy the frontend.
 4. Check the API's `/api/health` address and try signing in and scheduling a session on the deployed site.
 

@@ -4,7 +4,7 @@ Express API with MongoDB, account registration/login, and account-owned intervie
 
 ## Configure the backend
 
-Set `MONGODB_URI`, `PORT`, `CLIENT_URL`, and `JWT_SECRET` in the ignored `backend/.env` file. Keep Atlas credentials and the signing secret private.
+Set `MONGODB_URI`, `MONGO_DBNAME`, `PORT`, `CLIENT_URL`, and `JWT_SECRET` in the ignored `backend/.env` file. Keep Atlas credentials and the signing secret private.
 
 ## Run the API
 
