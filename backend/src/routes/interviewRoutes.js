@@ -5,6 +5,7 @@ import { validateCompletion, validateNewInterview } from '../utils/interviewVali
 
 const router = Router()
 
+// The API mounts this router behind requireAuth; every read or change stays scoped to request.user.
 router.get('/', async (request, response) => {
   const interviews = await Interview.find({ userId: request.user._id }).sort({ scheduledAt: 1 })
   response.json({ data: interviews })
